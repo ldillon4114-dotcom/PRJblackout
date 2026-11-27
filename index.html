@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120d0e">
+<title>BLACKOUT — the dark humor party game</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#120d0e;--panel:#1d1517;--line:#332226;--red:#c8372d;--red2:#e0473a;--cream:#f4efe6;--ink:#141012}
+html,body{height:100%}
+body{background:radial-gradient(1200px 700px at 50% -10%,#241518 0%,#120d0e 55%),#120d0e;color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding-bottom:78px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 30px}
+header{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 4px;position:relative}
+.logo{font-weight:900;font-size:34px;letter-spacing:3px;background:linear-gradient(180deg,#fff,#c9b8ba);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
+.logo b{color:var(--red2);-webkit-text-fill-color:var(--red2)}
+.gear{position:absolute;right:0;top:12px;background:none;border:0;color:#8a6f74;font-size:20px;cursor:pointer;padding:6px}
+.sub{text-align:center;color:#a08a8e;font-size:13.5px;padding-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.setup h2{font-size:20px;font-weight:800;margin-bottom:6px}
+.setup p{color:#b7a2a6;font-size:13.5px;line-height:1.5;margin-bottom:14px}
+input[type=text]{width:100%;background:#141012;border:1px solid #3a282c;border-radius:12px;color:var(--cream);padding:14px 15px;font-size:15px;margin-bottom:12px;outline:none}
+input:focus{border-color:var(--red)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:.4px}
+.btn.main{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;box-shadow:0 8px 20px rgba(200,55,45,.35)}
+.btn.main:active{transform:scale(.98)}
+.btn.ghost{background:#241a1d;color:var(--cream);border:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+label{font-size:13px;color:#b7a2a6;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.stepper{display:flex;align-items:center;gap:14px;background:#141012;border:1px solid #3a282c;border-radius:12px;padding:6px 10px}
+.stepper button{width:34px;height:34px;border-radius:10px;border:0;background:#2a1d20;color:var(--cream);font-size:20px;font-weight:800;cursor:pointer}
+.stepper button:disabled{opacity:.3}
+.stepper .num{font-size:20px;font-weight:900;min-width:22px;text-align:center}
+.table{min-height:340px}
+.bcard{position:relative;perspective:1000px;margin:4px auto 22px;max-width:330px}
+.bcard .inner{position:relative;width:100%;aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.3,1)}
+.bcard.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:22px;box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.face.front{background:linear-gradient(160deg,#232323,#0d0d0d);border:1px solid #000;color:#fff;font-size:22px;font-weight:800;line-height:1.35;display:flex;align-items:center}
+.face.front .blank{display:inline-block;min-width:74px;border-bottom:3px solid #fff;margin:0 4px;transform:translateY(-4px)}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#1a1a1a,#050505);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid #2e2e2e}
+.face.back .wm{font-weight:900;font-size:30px;letter-spacing:4px;color:#fff}
+.face.back .wm b{color:var(--red2)}
+.face.back .tag{color:#9b8488;font-size:11px;letter-spacing:2.5px;text-transform:uppercase}
+.face.back .icon{font-size:34px;opacity:.9}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.wcard{position:relative;perspective:900px;height:170px;cursor:pointer}
+.wcard .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+.wcard.up .inner{transform:rotateY(180deg)}
+.wcard .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:16px;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.wcard .face.front{background:linear-gradient(165deg,#fffdf7,#efe8da);color:var(--ink);font-size:15.5px;font-weight:700;line-height:1.35;display:flex;align-items:center}
+.wcard .face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#1a1a1a,#050505);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #2e2e2e}
+.wcard .face.back .wm{font-weight:900;font-size:17px;letter-spacing:2.5px;color:#fff}
+.wcard .face.back .wm b{color:var(--red2)}
+.wcard.winner .inner{transform:rotateY(180deg) scale(1.04)}
+.wcard.winner{animation:pulse 1s ease infinite}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(224,71,58,0))}50%{filter:drop-shadow(0 0 14px rgba(224,71,58,.75))}}
+.wtag{position:absolute;top:-10px;right:-6px;background:var(--red2);color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;padding:4px 9px;border-radius:99px;z-index:3}
+.dealzone{text-align:center;margin-top:6px}
+.status{color:#c9a9ad;font-size:14px;text-align:center;padding:26px 10px;line-height:1.6}
+.spin{display:inline-block;width:26px;height:26px;border:3px solid #3a282c;border-top-color:var(--red2);border-radius:50%;animation:sp 1s linear infinite;margin-bottom:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(18,13,14,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:#8a6f74;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:13px 0 11px;cursor:pointer;text-transform:uppercase}
+nav button .ic{display:block;font-size:19px;margin-bottom:2px}
+nav button.on{color:var(--red2)}
+.hidden{display:none!important}
+.hitem{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.hdate{color:#8a6f74;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.hb{color:#cfc0c2;font-size:14px;line-height:1.4;margin-bottom:8px}
+.hb .blank{border-bottom:2px solid #6b5257;padding:0 26px}
+.hw{color:var(--cream);font-size:15px;font-weight:800;line-height:1.35}
+.hw::before{content:"➜ ";color:var(--red2)}
+.handfull{color:#a08a8e;font-size:12.5px;line-height:1.6;margin-top:8px;border-top:1px dashed #332226;padding-top:8px}
+.heart{background:none;border:0;font-size:17px;cursor:pointer;opacity:.55;padding:2px 4px}
+.heart.on{opacity:1}
+.empty{text-align:center;color:#8a6f74;padding:40px 20px;font-size:14px;line-height:1.6}
+.empty .big{font-size:34px;display:block;margin-bottom:8px;opacity:.7}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#2a1d20;border:1px solid var(--red);color:var(--cream);padding:11px 18px;border-radius:99px;font-size:13.5px;font-weight:700;opacity:0;transition:.3s;z-index:99;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+h3.sec{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#a08a8e;margin:4px 0 10px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">BLACK<b>OUT</b></div>
+  <button class="gear" id="gear" title="key settings">&#9881;&#65039;</button>
+</header>
+<div class="sub">The AI deals the question. You crown the worst answer.</div>
+
+<section id="setup" class="card setup hidden">
+  <h2>One-time setup</h2>
+  <p>Paste your free Google AI Studio key. It stays on your device only (saved in this browser, never sent anywhere but Google).</p>
+  <input type="text" id="keyin" placeholder="AIza... your Gemini key" autocomplete="off">
+  <input type="text" id="modelin" placeholder="model (leave blank for auto)">
+  <button class="btn main" id="startbtn">Deal me in</button>
+</section>
+
+<section id="play" class="hidden">
+  <div class="card">
+    <div class="row"><label>Players at the table</label>
+      <div class="stepper">
+        <button id="pm">&#8722;</button><div class="num" id="pnum">5</div><button id="pp">&#43;</button>
+      </div>
+    </div>
+    <div class="table" id="table">
+      <div class="status" id="tablestatus"><span class="big" style="font-size:34px;display:block;margin-bottom:10px">&#127918;</span>Hit <b>Deal a round</b> and the AI pulls a black card<br>plus a hand of answers for everyone.</div>
+    </div>
+    <div class="dealzone">
+      <button class="btn main" id="dealbtn">Deal a round</button>
+    </div>
+  </div>
+</section>
+
+<section id="hist" class="hidden">
+  <h3 class="sec">Round history</h3>
+  <div id="histlist"></div>
+</section>
+
+<section id="favs" class="hidden">
+  <h3 class="sec">Favorites</h3>
+  <div id="favlist"></div>
+</section>
+</div>
+
+<nav>
+  <button id="nav-play" class="on"><span class="ic">&#9824;&#65039;</span>Play</button>
+  <button id="nav-hist"><span class="ic">&#128218;</span>History</button>
+  <button id="nav-favs"><span class="ic">&#11088;</span>Favorites</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const K={key:'bk_key',model:'bk_model',models:'bk_models',hist:'bk_hist',players:'bk_players'};
+const FALLBACK=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.5-flash','gemini-3.1-flash-lite','gemini-flash-latest','gemini-2.5-flash'];
+const LOADS=['Shuffling the deck...','Brewing bad ideas...','Dealing from the bottom...','Reading the room...','Consulting the group chat...','Cutting the deck...'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let players=parseInt(localStorage.getItem(K.players))||5;
+if(players<1)players=1;if(players>8)players=8;
+let round=null,busy=false;
+
+function renderBlack(t){return esc(t).replace(/_{2,}/g,'<span class="blank"></span>')}
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400)}
+
+function sysPrompt(n){return `You are the writing room of BLACKOUT, an adults-only dark humor party card game (R-rated edgy comedy in the style of Cards Against Humanity). Generate ONE black card and ${n} white cards for one round.
+The black card is a fill-in-the-blank prompt or question containing exactly one blank written as ____ (two or more underscores). Dark, edgy, absurd, adult, specific.
+The white cards are the answers that fill that blank: each one a punchy phrase of 2 to 7 words, dark humor, twisted, specific, the kind of answer that makes the black card land hardest. No two alike, all printable on one card.
+Keep it R-rated: crude and twisted is the point, but never sexualize minors, never use slurs, and nothing celebrating real violence or real crimes against real identifiable people.
+Return ONLY valid JSON (no markdown, no code fences): {"black":string,"whites":[string,...]} with exactly ${n} whites.`}
+
+function parseCards(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<0)throw 0;const j=JSON.parse(txt.slice(a,b+1));
+  if(!j||typeof j.black!=='string'||!Array.isArray(j.whites))throw 0;
+  const w=j.whites.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());
+  if(!w.length||!j.black.trim())throw 0;return{black:j.black.trim(),whites:w}}
+
+async function callGemini(m,prompt,temp){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(localStorage.getItem(K.key))}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:temp,responseMimeType:'application/json'}})});
+  if(!r.ok){let msg='';try{msg=(await r.json()).error.message||''}catch(e){}throw new Error(`${r.status} ${msg}`)}
+  const j=await r.json();
+  return (j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(x=>x.text||'').join('')}
+
+async function deal(){
+  if(busy)return;busy=true;
+  $('dealbtn').textContent='Dealing...';$('dealbtn').disabled=true;
+  const table=$('table');
+  table.innerHTML='<div class="status"><span class="spin"></span><br><span id="loadline">'+LOADS[0]+'</span></div>';
+  let li=0;const tick=setInterval(()=>{const e=$('loadline');if(e)e.textContent=LOADS[++li%LOADS.length]},1600);
+  const key=localStorage.getItem(K.key);
+  let list=[];
+  const saved=localStorage.getItem(K.model);
+  if(saved&&/^gemini-(3|flash)/.test(saved))list.push(saved);
+  FALLBACK.forEach(m=>{if(!list.includes(m))list.push(m)});
+  try{JSON.parse(localStorage.getItem(K.models)||'[]').forEach(m=>{if(!list.includes(m))list.push(m)})}catch(e){}
+  let cards=null,used=null,err='';
+  for(const m of list){
+    try{const txt=await callGemini(m,sysPrompt(players),1.05);cards=parseCards(txt);used=m;break}
+    catch(e){err=String(e&&e.message||e);continue}
+  }
+  clearInterval(tick);
+  if(!cards){
+    localStorage.removeItem(K.model);
+    table.innerHTML='<div class="status"><span class="big">&#9878;&#65039;</span><br>Could not deal: '+esc(err||'the key would not respond')+'<br><br>Check the key with the gear up top, then deal again.</div>';
+    $('dealbtn').textContent='Deal a round';$('dealbtn').disabled=false;busy=false;return}
+  localStorage.setItem(K.model,used);
+  round={black:cards.black,whites:cards.whites.slice(0,players)};
+  if(round.whites.length<1)round.whites=cards.whites;
+  renderTable();
+  $('dealbtn').textContent='Deal another round';$('dealbtn').disabled=false;busy=false}
+
+function renderTable(){
+  const t=$('table');
+  t.innerHTML=`<div class="bcard" id="bcard"><div class="inner">
+      <div class="face back"><div class="icon">&#9824;&#65039;</div><div class="wm">BLACK<b>OUT</b></div><div class="tag">the dark humor party game</div></div>
+      <div class="face front">${renderBlack(round.black)}</div>
+    </div></div>
+    <div class="hand" id="hand">${round.whites.map((w,i)=>wcardHtml(w,i)).join('')}</div>`;
+  const bc=$('bcard');
+  setTimeout(()=>bc.classList.add('flipped'),120);
+  round.whites.forEach((w,i)=>setTimeout(()=>{
+    const el=document.getElementById('wc'+i);if(el)el.classList.add('up')},260+i*140));
+  round.whites.forEach((w,i)=>{
+    document.getElementById('wc'+i).addEventListener('click',()=>pickWinner(i))})}
+
+function wcardHtml(w,i){return `<div class="wcard" id="wc${i}"><div class="inner">
+  <div class="face back"><div class="wm">BLACK<b>OUT</b></div></div>
+  <div class="face front">${esc(w)}</div></div></div>`}
+
+function pickWinner(i){
+  if(!round||busy)return;
+  const w=round.whites[i];
+  round.winner=w;
+  document.querySelectorAll('.wcard').forEach((el,idx)=>{
+    el.classList.toggle('winner',idx===i);
+    if(idx!==i){el.style.opacity=.35;el.style.pointerEvents='none'}});
+  const win=document.getElementById('wc'+i);
+  const tag=document.createElement('div');tag.className='wtag';tag.textContent='WINNER';win.appendChild(tag);
+  const rec={t:Date.now(),b:round.black,w:w,h:round.whites.slice(),fav:false};
+  const hist=JSON.parse(localStorage.getItem(K.hist)||'[]');
+  hist.unshift(rec);localStorage.setItem(K.hist,JSON.stringify(hist.slice(0,200)));
+  toast('Winner saved to history');
+  $('dealbtn').textContent='Deal another round'}
+
+function fmtDate(t){const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+
+function renderHist(){
+  const hist=JSON.parse(localStorage.getItem(K.hist)||'[]');
+  const el=$('histlist');
+  if(!hist.length){el.innerHTML='<div class="empty"><span class="big">&#128218;</span>No rounds yet.<br>Winners you crown land here.</div>';return}
+  el.innerHTML=hist.map((r,i)=>histItem(r,i)).join('');
+  hist.forEach((r,i)=>{
+    const it=document.getElementById('hi'+i);if(!it)return;
+    it.querySelector('.heart').addEventListener('click',()=>{r.fav=!r.fav;hist[i]=r;localStorage.setItem(K.hist,JSON.stringify(hist));renderHist();renderFavs();toast(r.fav?'Added to favorites':'Removed from favorites')});
+    const det=it.querySelector('.handfull');if(det)det.addEventListener('click',()=>det.classList.toggle('hidden'))})}
+
+function renderFavs(){
+  const hist=JSON.parse(localStorage.getItem(K.hist)||'[]');
+  const favs=hist.map((r,i)=>({r,i})).filter(x=>x.r.fav);
+  const el=$('favlist');
+  if(!favs.length){el.innerHTML='<div class="empty"><span class="big">&#11088;</span>No favorites yet.<br>Tap the heart on any round in history.</div>';return}
+  el.innerHTML=favs.map(x=>histItem(x.r,x.i)).join('');
+  favs.forEach(x=>{
+    const it=document.getElementById('hi'+x.i);if(!it)return;
+    it.querySelector('.heart').addEventListener('click',()=>{x.r.fav=false;hist[x.i]=x.r;localStorage.setItem(K.hist,JSON.stringify(hist));renderFavs();renderHist();toast('Removed from favorites')});
+    const det=it.querySelector('.handfull');if(det)det.addEventListener('click',()=>det.classList.toggle('hidden'))})}
+
+function histItem(r,i){return `<div class="hitem" id="hi${i}">
+  <div class="hdate"><span>${fmtDate(r.t)}</span><button class="heart ${r.fav?'on':''}">${r.fav?'&#10084;&#65039;':'&#129293;'}</button></div>
+  <div class="hb">${renderBlack(r.b)}</div>
+  <div class="hw">${esc(r.w)}</div>
+  <div class="handfull hidden"><b>The full hand:</b><br>${r.h.map(x=>'&bull; '+esc(x)).join('<br>')}</div>
+</div>`}
+
+function showTab(t){
+  ['play','hist','favs'].forEach(x=>{$(x).classList.toggle('hidden',x!==t);$('nav-'+x).classList.toggle('on',x===t)});
+  if(t==='hist')renderHist();if(t==='favs')renderFavs()}
+
+function updatePlayers(){localStorage.setItem(K.players,players);
+  $('pnum').textContent=players;$('pm').disabled=players<=1;$('pp').disabled=players>=8}
+
+async function startup(){
+  updatePlayers();
+  $('pm').onclick=()=>{if(players>1){players--;updatePlayers()}};
+  $('pp').onclick=()=>{if(players<8){players++;updatePlayers()}};
+  $('dealbtn').onclick=deal;
+  $('nav-play').onclick=()=>showTab('play');
+  $('nav-hist').onclick=()=>showTab('hist');
+  $('nav-favs').onclick=()=>showTab('favs');
+  $('gear').onclick=()=>{$('setup').classList.remove('hidden');$('play').classList.add('hidden');
+    $('keyin').value=localStorage.getItem(K.key)||'';$('modelin').value=localStorage.getItem(K.model)&&localStorage.getItem(K.model)!=='null'?localStorage.getItem(K.model):'';
+    $('startbtn').textContent='Save key'};
+  $('startbtn').onclick=async()=>{
+    const key=$('keyin').value.trim();
+    if(!key){toast('Paste your key first');return}
+    $('startbtn').disabled=true;$('startbtn').textContent='Checking...';
+    try{
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(key));
+      if(!r.ok)throw new Error('key rejected '+r.status);
+      const j=await r.json();
+      const names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+      const mine=names.filter(n=>/flash/.test(n)&&!/thinking|image|audio|video|tts|live|embedding/.test(n));
+      localStorage.setItem(K.key,key);localStorage.setItem(K.models,JSON.stringify(mine.slice(0,12)));
+      const model=$('modelin').value.trim();if(model)localStorage.setItem(K.model,model);else localStorage.removeItem(K.model);
+      $('setup').classList.add('hidden');$('play').classList.remove('hidden');
+      toast('Deck ready. Deal a round');
+    }catch(e){toast('Key check failed: '+String(e.message||e).slice(0,60))}
+    $('startbtn').disabled=false;$('startbtn').textContent='Deal me in'};
+  if(!localStorage.getItem(K.key)){$('setup').classList.remove('hidden')}
+  else{$('play').classList.remove('hidden')}
+}
+startup();
+</script>
+</body>
+</html>
