@@ -32,7 +32,7 @@ label{font-size:13px;color:#b7a2a6;font-weight:700;letter-spacing:1px;text-trans
 .stepper button:disabled{opacity:.3}
 .stepper .num{font-size:20px;font-weight:900;min-width:22px;text-align:center}
 .table{min-height:340px}
-.bcard{position:relative;perspective:1000px;margin:4px auto 22px;max-width:330px}
+.bcard{position:relative;perspective:1000px;margin:4px auto 22px;max-width:330px;cursor:pointer}
 .bcard .inner{position:relative;width:100%;aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.3,1)}
 .bcard.flipped .inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:22px;box-shadow:0 16px 34px rgba(0,0,0,.5)}
@@ -48,11 +48,16 @@ label{font-size:13px;color:#b7a2a6;font-weight:700;letter-spacing:1px;text-trans
 .wcard .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
 .wcard.up .inner{transform:rotateY(180deg)}
 .wcard .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:16px;box-shadow:0 10px 22px rgba(0,0,0,.45)}
-.wcard .face.front{background:linear-gradient(165deg,#fffdf7,#efe8da);color:var(--ink);font-size:15.5px;font-weight:700;line-height:1.35;display:flex;align-items:center}
+.wcard .face.front{background:linear-gradient(165deg,#fffdf7,#efe8da);color:var(--ink);font-size:16px;font-weight:700;line-height:1.35;display:flex;align-items:center;padding-bottom:52px}
+.star{position:absolute;right:10px;bottom:10px;background:var(--red2);color:#fff;border:0;border-radius:99px;font-size:11.5px;font-weight:900;letter-spacing:.5px;padding:8px 13px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.star:active{transform:scale(.94)}
+.hint{color:#a08a8e;font-size:12px;text-align:center;margin:-8px 0 14px;line-height:1.5}
+.pop{animation:pop .38s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
 .wcard .face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#1a1a1a,#050505);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #2e2e2e}
 .wcard .face.back .wm{font-weight:900;font-size:17px;letter-spacing:2.5px;color:#fff}
 .wcard .face.back .wm b{color:var(--red2)}
-.wcard.winner .inner{transform:rotateY(180deg) scale(1.04)}
+.wcard.winner .inner{transform:scale(1.05)}
 .wcard.winner{animation:pulse 1s ease infinite}
 @keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(224,71,58,0))}50%{filter:drop-shadow(0 0 14px rgba(224,71,58,.75))}}
 .wtag{position:absolute;top:-10px;right:-6px;background:var(--red2);color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;padding:4px 9px;border-radius:99px;z-index:3}
@@ -193,24 +198,30 @@ async function deal(){
 
 function renderTable(){
   const t=$('table');
-  t.innerHTML=`<div class="bcard" id="bcard"><div class="inner">
+  t.innerHTML=`<div class="bcard pop" id="bcard"><div class="inner">
       <div class="face back"><div class="icon">&#9824;&#65039;</div><div class="wm">BLACK<b>OUT</b></div><div class="tag">the dark humor party game</div></div>
       <div class="face front">${renderBlack(round.black)}</div>
     </div></div>
+    <div class="hint">tap any card to flip it over &bull; tap &#9733; crown on a white card to pick the winner</div>
     <div class="hand" id="hand">${round.whites.map((w,i)=>wcardHtml(w,i)).join('')}</div>`;
   const bc=$('bcard');
-  setTimeout(()=>bc.classList.add('flipped'),120);
-  round.whites.forEach((w,i)=>setTimeout(()=>{
-    const el=document.getElementById('wc'+i);if(el)el.classList.add('up')},260+i*140));
+  bc.addEventListener('click',()=>bc.classList.toggle('flipped'));
   round.whites.forEach((w,i)=>{
-    document.getElementById('wc'+i).addEventListener('click',()=>pickWinner(i))})}
+    const el=document.getElementById('wc'+i);
+    el.classList.add('pop');
+    el.style.animationDelay=(i*90)+'ms';
+    el.addEventListener('click',e=>{
+      if(e.target.closest('.star')){crown(i);return}
+      el.classList.toggle('up');
+    });
+  })}
 
 function wcardHtml(w,i){return `<div class="wcard" id="wc${i}"><div class="inner">
   <div class="face back"><div class="wm">BLACK<b>OUT</b></div></div>
-  <div class="face front">${esc(w)}</div></div></div>`}
+  <div class="face front"><span>${esc(w)}</span><button class="star" data-i="${i}">&#9733; CROWN</button></div></div></div>`}
 
-function pickWinner(i){
-  if(!round||busy)return;
+function crown(i){
+  if(!round||busy||round.winner)return;
   const w=round.whites[i];
   round.winner=w;
   document.querySelectorAll('.wcard').forEach((el,idx)=>{
@@ -218,6 +229,7 @@ function pickWinner(i){
     if(idx!==i){el.style.opacity=.35;el.style.pointerEvents='none'}});
   const win=document.getElementById('wc'+i);
   const tag=document.createElement('div');tag.className='wtag';tag.textContent='WINNER';win.appendChild(tag);
+  const sb=win.querySelector('.star');if(sb)sb.textContent='&#9733; CROWNED';
   const rec={t:Date.now(),b:round.black,w:w,h:round.whites.slice(),fav:false};
   const hist=JSON.parse(localStorage.getItem(K.hist)||'[]');
   hist.unshift(rec);localStorage.setItem(K.hist,JSON.stringify(hist.slice(0,200)));
