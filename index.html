@@ -229,7 +229,7 @@ function crown(i){
     if(idx!==i){el.style.opacity=.35;el.style.pointerEvents='none'}});
   const win=document.getElementById('wc'+i);
   const tag=document.createElement('div');tag.className='wtag';tag.textContent='WINNER';win.appendChild(tag);
-  const sb=win.querySelector('.star');if(sb)sb.textContent='&#9733; CROWNED';
+  const sb=win.querySelector('.star');if(sb)sb.innerHTML='&#9733; CROWNED';
   const rec={t:Date.now(),b:round.black,w:w,h:round.whites.slice(),fav:false};
   const hist=JSON.parse(localStorage.getItem(K.hist)||'[]');
   hist.unshift(rec);localStorage.setItem(K.hist,JSON.stringify(hist.slice(0,200)));
